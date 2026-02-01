@@ -1,0 +1,28 @@
+name: Windows RDP with ngrok
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+    - name: Enable RDP
+      run: |
+        net user runneradmin "123456" /add
+        net localgroup administrators runneradmin /add
+        Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
+        Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+
+    - name: Download ngrok
+      run: |
+        Invoke-WebRequest https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-windows-amd64.zip -OutFile ngrok.zip
+        Expand-Archive ngrok.zip
+
+    - name: Auth ngrok
+      run: .\ngrok\ngrok.exe config add-authtoken 390kCu3BK9XxGtFEipgIBQ2kYZj_MnZLYU4DoyzyQmjEZ7to
+
+    - name: Start ngrok TCP
+      run: .\ngrok\ngrok.exe tcp 3389
